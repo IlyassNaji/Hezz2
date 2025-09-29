@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hezz2 — Lobby</title>
+  <link rel="icon" href="favicon.ico" />
+  <link rel="preload" href="/assets/ui/hezz2Interface1.jpg" as="image">
+  <style>
+    /* Reset & base */
+    /* make --card-bg translucent for a frosted glass effect */
+    :root{--bg-overlay:rgba(0,0,0,0.35);--card-bg:rgba(255,255,255,0.22);--accent1:#06b6d4;--accent2:#8b5cf6}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+  background-image: url('/assets/ui/hezz2Interface1.jpg');
+  /* enlarge image to prioritize showing the upper area; quality may drop but top will be visible */
+  background-size: 120% auto;
+  background-position: top center;
+      background-repeat: no-repeat;
+  background-attachment: fixed;
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start; /* place content toward the top */
+      justify-content:center;
+      padding:2rem 2rem 4rem 2rem; /* more space at bottom if content grows */
+      position:relative;
+    }
+  /* dark overlay to keep cards faint */
+  body::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.55));pointer-events:none}
+
+    /* Centered card */
+  .card-wrap{position:relative;z-index:1;width:100%;max-width:28rem;margin-top:0.4em}
+    .card{
+      /* translucent frosted glass */
+      background:var(--card-bg);
+      border-radius:1rem;
+      padding:2rem;
+      box-shadow:0 8px 26px rgba(2,6,23,0.16);
+      backdrop-filter: blur(10px) saturate(120%);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      transition:transform .18s ease, box-shadow .18s ease;
+      transform-origin:center;
+      border:1px solid rgba(255,255,255,0.12);
+    }
+    .card:hover, .card:focus-within{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 50px rgba(2,6,23,0.3)}
+
+    /* Title */
+    .brand{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.2rem;box-shadow:0 8px 20px rgba(139,92,246,0.18)}
+    .title{font-size:1.5rem;font-weight:800;color:#0f172a}
+    .subtitle{font-size:.9rem;color:#475569;margin-top:0.15rem}
+
+    /* Form */
+    form{margin-top:1rem;display:flex;flex-direction:column;gap:0.75rem}
+  /* keep inputs opaque for readability */
+  input[type=text]{width:100%;padding:.9rem 1rem;border-radius:.75rem;border:1px solid rgba(2,6,23,0.06);font-size:1rem;outline:none;box-shadow:0 6px 18px rgba(2,6,23,0.06);transition:box-shadow .12s ease,border-color .12s ease;background:rgba(255,255,255,0.98)}
+    input[type=text]:focus{box-shadow:0 12px 30px rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.25)}
+
+    /* Button */
+    .btn{
+      display:inline-block;padding:.75rem 1rem;border-radius:.75rem;color:white;border:none;font-weight:700;background:linear-gradient(90deg,var(--accent1),var(--accent2));cursor:pointer;box-shadow:0 8px 20px rgba(11,122,148,0.18);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.02);box-shadow:0 14px 36px rgba(11,122,148,0.22)}
+    .btn:active{transform:translateY(0)}
+
+    /* helper row */
+    .row{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin-top:.5rem}
+    .muted{color:#64748b;font-size:.875rem}
+
+    /* Responsive */
+    @media (max-width:640px){
+      .card{padding:1.25rem;border-radius:.75rem}
+      .logo{width:48px;height:48px}
+      .title{font-size:1.25rem}
+      body{padding:1rem}
+      .card-wrap{margin-top:0.75rem}
+    }
+
+    /* subtle focus scale when input focused */
+    .card:focus-within .logo, .card:hover .logo{transform:scale(1.03);transition:transform .16s ease}
+  </style>
+</head>
+<body>
+  <div class="card-wrap">
+    <section class="card" role="region" aria-label="Hezz2 lobby">
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <img src="/assets/cards/carte12Epee.png" alt="" width="60" height="80">
+        </div>
+        <div>
+          <div class="title">Hezz2</div>
+          <div class="subtitle">Jump into a friendly match — Moroccan card game</div>
+        </div>
+      </div>
+
+      <form id="lobbyForm" onsubmit="return false;" autocomplete="off">
+        <label for="playerName" class="sr-only">Your name</label>
+        <input id="playerName" name="playerName" type="text" placeholder="Enter your name" />
+
+        <button id="joinBtn" class="btn" type="button">Join Game</button>
+
+        <div class="row">
+          <div class="muted"></div>
+          <div class="muted" id="status"></div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const input = document.getElementById('playerName');
+      const btn = document.getElementById('joinBtn');
+      const status = document.getElementById('status');
+
+      // Load saved name
+      try{ const s = localStorage.getItem('hezz2.playerName'); if(s) input.value = s; }catch(e){}
+
+      function setStatus(t){ status.textContent = t }
+
+      btn.addEventListener('click', async () => {
+        const name = (input.value || '').trim();
+        if(!name){ input.focus(); setStatus('Please enter a name'); return }
+        setStatus('Joining…');
+        btn.disabled = true;
+        try{
+          // Save locally for now. Integrate Colyseus client later if desired.
+          localStorage.setItem('hezz2.playerName', name);
+          // Simulate small delay for UX
+          await new Promise(r => setTimeout(r, 600));
+          setStatus('Ready — saved locally');
+        }catch(err){
+          console.error(err); setStatus('Error saving name');
+        }finally{ btn.disabled = false }
+      });
+
+      // keyboard shortcut: Enter to join
+      input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); btn.click(); } });
+    })();
+  </script>
+</body>
+</html>

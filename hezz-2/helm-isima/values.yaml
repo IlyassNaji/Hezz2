@@ -1,0 +1,11 @@
+appName: frontend
+namespace: groupe1
+image:
+  repository: node
+  tag: 14
+service:
+  port: 80
+replicaCount: 1
+containerPort: 3000
+
+host: front.team1.rozvictor.fr

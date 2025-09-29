@@ -1,0 +1,483 @@
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	min-height: 100vh;
+	/* Background removed so index.html controls the full-viewport image */
+	background-color: #6b7280; /* subtle fallback */
+	padding: 1rem;
+	overflow-x: hidden;
+}
+
+.lobby-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	min-height: calc(100vh - 2rem);
+	display: flex;
+	flex-direction: column;
+}
+
+/* Header */
+.lobby-header {
+	background: rgba(255, 255, 255, 0.95);
+	backdrop-filter: blur(10px);
+	border-radius: 1.5rem 1.5rem 0 0;
+	padding: 2rem;
+	text-align: center;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	position: relative;
+	overflow: hidden;
+}
+
+.lobby-header::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6, #06b6d4);
+	background-size: 200% 100%;
+	animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+	0%, 100% { background-position: 200% 0; }
+	50% { background-position: -200% 0; }
+}
+
+.game-logo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.logo-icon {
+	width: 4rem;
+	height: 4rem;
+	background: linear-gradient(135deg, #f59e0b, #ef4444);
+	border-radius: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2rem;
+	color: white;
+	box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+}
+
+.game-title {
+	font-size: 3rem;
+	font-weight: 800;
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	margin-bottom: 0.5rem;
+}
+
+.game-subtitle {
+	font-size: 1.1rem;
+	color: #6b7280;
+	font-weight: 400;
+}
+
+/* Main Content */
+.lobby-content {
+	background: rgba(255, 255, 255, 0.95);
+	backdrop-filter: blur(10px);
+	flex: 1;
+	padding: 2rem;
+	display: grid;
+	grid-template-columns: 1fr 400px;
+	gap: 2rem;
+	border-radius: 0 0 1.5rem 1.5rem;
+}
+
+/* Game Rooms Section */
+.rooms-section {
+	display: flex;
+	flex-direction: column;
+}
+
+.section-header {
+	display: flex;
+	justify-content: between;
+	align-items: center;
+	margin-bottom: 1.5rem;
+}
+
+.section-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #1f2937;
+}
+
+.create-room-btn {
+	background: linear-gradient(135deg, #10b981, #059669);
+	color: white;
+	border: none;
+	padding: 0.75rem 1.5rem;
+	border-radius: 0.75rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+	margin-left: auto;
+}
+
+.create-room-btn:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.rooms-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 1.5rem;
+	flex: 1;
+}
+
+.room-card {
+	background: white;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	border: 2px solid transparent;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+	transition: all 0.3s ease;
+	cursor: pointer;
+	position: relative;
+	overflow: hidden;
+}
+
+.room-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+	transform: scaleX(0);
+	transition: transform 0.3s ease;
+}
+
+.room-card:hover {
+	border-color: #3b82f6;
+	transform: translateY(-4px);
+	box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+}
+
+.room-card:hover::before {
+	transform: scaleX(1);
+}
+
+.room-header {
+	display: flex;
+	justify-content: between;
+	align-items: flex-start;
+	margin-bottom: 1rem;
+}
+
+.room-name {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: #1f2937;
+	margin-bottom: 0.25rem;
+}
+
+.room-status {
+	padding: 0.25rem 0.75rem;
+	border-radius: 1rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.status-waiting {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.status-playing {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.status-full {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.room-info {
+	display: flex;
+	justify-content: between;
+	align-items: center;
+	margin-bottom: 1rem;
+}
+
+.players-count {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: #6b7280;
+	font-size: 0.875rem;
+}
+
+.player-avatars {
+	display: flex;
+	gap: 0.25rem;
+	margin-top: 0.5rem;
+}
+
+.avatar {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #f59e0b, #ef4444);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 0.75rem;
+	font-weight: 600;
+	border: 2px solid white;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.join-room-btn {
+	width: 100%;
+	background: #3b82f6;
+	color: white;
+	border: none;
+	padding: 0.75rem;
+	border-radius: 0.5rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.join-room-btn:hover {
+	background: #2563eb;
+}
+
+.join-room-btn:disabled {
+	background: #d1d5db;
+	cursor: not-allowed;
+}
+
+/* Sidebar */
+.lobby-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.sidebar-card {
+	background: white;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.card-title {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: #1f2937;
+	margin-bottom: 1rem;
+}
+
+/* Player Profile */
+.profile-section {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.profile-avatar {
+	width: 4rem;
+	height: 4rem;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 1.5rem;
+	font-weight: 600;
+	box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.profile-info h3 {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.profile-info p {
+	font-size: 0.875rem;
+	color: #6b7280;
+	margin-top: 0.25rem;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.stat-item {
+	text-align: center;
+	padding: 1rem;
+	background: #f9fafb;
+	border-radius: 0.5rem;
+}
+
+.stat-value {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #1f2937;
+}
+
+.stat-label {
+	font-size: 0.75rem;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	margin-top: 0.25rem;
+}
+
+/* Online Players */
+.online-list {
+	max-height: 300px;
+	overflow-y: auto;
+}
+
+.online-player {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem;
+	border-radius: 0.5rem;
+	transition: background 0.2s ease;
+	margin-bottom: 0.5rem;
+}
+
+.online-player:hover {
+	background: #f3f4f6;
+}
+
+.online-avatar {
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #10b981, #059669);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 0.875rem;
+	font-weight: 600;
+	position: relative;
+}
+
+.online-indicator {
+	position: absolute;
+	bottom: -2px;
+	right: -2px;
+	width: 12px;
+	height: 12px;
+	background: #10b981;
+	border: 2px solid white;
+	border-radius: 50%;
+}
+
+.online-name {
+	font-weight: 500;
+	color: #1f2937;
+}
+
+/* How to Play */
+.rules-list {
+	list-style: none;
+	font-size: 0.875rem;
+	color: #6b7280;
+	line-height: 1.6;
+}
+
+.rules-list li {
+	margin-bottom: 0.5rem;
+	padding-left: 1.5rem;
+	position: relative;
+}
+
+.rules-list li::before {
+	content: '🃏';
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+	.lobby-content {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+}
+
+@media (max-width: 768px) {
+	.lobby-container {
+		padding: 0;
+	}
+    
+	.lobby-header {
+		padding: 1.5rem;
+		border-radius: 0;
+	}
+    
+	.game-title {
+		font-size: 2.5rem;
+	}
+    
+	.lobby-content {
+		padding: 1.5rem;
+		border-radius: 0;
+	}
+    
+	.rooms-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Floating Action Button */
+.fab {
+	position: fixed;
+	bottom: 2rem;
+	right: 2rem;
+	width: 4rem;
+	height: 4rem;
+	background: linear-gradient(135deg, #f59e0b, #ef4444);
+	border: none;
+	border-radius: 50%;
+	color: white;
+	font-size: 1.5rem;
+	cursor: pointer;
+	box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+	transition: all 0.3s ease;
+	z-index: 100;
+}
+
+.fab:hover {
+	transform: translateY(-2px) scale(1.05);
+	box-shadow: 0 12px 35px rgba(245, 158, 11, 0.5);
+}
+

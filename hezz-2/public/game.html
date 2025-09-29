@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hezz2 — Game Table</title>
+  <style>
+    :root{--card-w:72px;--accent1:#06b6d4;--accent2:#8b5cf6}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+    body{
+      background-image:url('/assets/ui/table.jpg');
+      background-size:cover;
+      background-position:center center;
+      display:flex;align-items:flex-start;justify-content:center;padding:1rem;
+      min-height:100vh;color:#0f172a;
+    }
+    .overlay{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,0.06), rgba(0,0,0,0.18));pointer-events:none}
+
+    /* Table container */
+    .table-wrap{width:100%;max-width:1200px;min-height:640px;display:grid;grid-template-columns:1fr 360px;gap:1rem;align-items:start}
+
+    /* Left: table and seats */
+    .table-area{position:relative;background:transparent;border-radius:12px;padding:1rem;display:flex;align-items:center;justify-content:center}
+    .table{
+      width:720px;height:480px;border-radius:24px;background:rgba(255,255,255,0.04);backdrop-filter:blur(4px);display:grid;place-items:center;position:relative;box-shadow:0 10px 30px rgba(2,6,23,0.2);
+    }
+    /* seats around the table */
+    .seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+    .seat .avatar{width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .seat .name{font-weight:700;font-size:.95rem}
+    .seat .hand{display:flex;gap:.35rem;margin-top:.4rem}
+    .card-spot{width:var(--card-w);height:100px;border-radius:8px;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* seat positions */
+    .seat.top{top:10px;left:50%;transform:translateX(-50%)}
+    .seat.right{right:18px;top:50%;transform:translateY(-50%)}
+    .seat.bottom{bottom:10px;left:50%;transform:translateX(-50%)}
+    .seat.left{left:18px;top:50%;transform:translateY(-50%)}
+
+    /* Right: controls */
+    .controls{background:rgba(255,255,255,0.9);padding:1rem;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.12)}
+    .controls h3{margin:0 0 .5rem 0}
+    .row{display:flex;gap:.5rem;align-items:center}
+    input[type=text]{flex:1;padding:.5rem;border-radius:8px;border:1px solid rgba(15,23,42,0.06)}
+    button{padding:.6rem .8rem;border-radius:8px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;font-weight:700;cursor:pointer}
+    button[disabled]{opacity:.45;cursor:not-allowed}
+    .players-list{margin-top:.75rem;display:flex;flex-direction:column;gap:.5rem}
+    .player-item{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem;border-radius:8px;background:rgba(0,0,0,0.03)}
+    .status{margin-top:.75rem;color:#475569}
+
+    /* responsive */
+    @media (max-width:900px){
+      .table-wrap{grid-template-columns:1fr}
+      .table{width:100%;height:420px}
+      .controls{order:2;margin-top:1rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" aria-hidden></div>
+  <div class="table-wrap">
+    <div class="table-area">
+      <div class="table" id="table">
+        <!-- seats will be added by JS -->
+        <div class="seat top" id="seat-top" style="display:none">
+          <div class="avatar">P</div>
+          <div class="name">Player</div>
+          <div class="hand"></div>
+        </div>
+        <div class="seat right" id="seat-right" style="display:none">
+          <div class="avatar">P</div>
+          <div class="name">Player</div>
+          <div class="hand"></div>
+        </div>
+        <div class="seat bottom" id="seat-bottom" style="display:none">
+          <div class="avatar">P</div>
+          <div class="name">Player</div>
+          <div class="hand"></div>
+        </div>
+        <div class="seat left" id="seat-left" style="display:none">
+          <div class="avatar">P</div>
+          <div class="name">Player</div>
+          <div class="hand"></div>
+        </div>
+
+        <!-- center: deck and pot -->
+        <div style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5rem">
+          <div id="deck" class="card-spot">Deck</div>
+          <div id="pot" class="card-spot" style="width:140px;height:80px;border-radius:12px;background:rgba(255,255,255,0.85)">Pot</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="controls" aria-labelledby="controls">
+      <h3 id="controls">Controls</h3>
+      <div style="display:flex;gap:.5rem;margin-bottom:.5rem">
+        <input id="newName" type="text" placeholder="Player name" />
+        <button id="addBtn">Add</button>
+      </div>
+      <div class="row" style="gap:.5rem;margin-bottom:.5rem">
+        <button id="startBtn">Start Game</button>
+        <button id="dealBtn" disabled>Deal</button>
+      </div>
+
+      <div class="players-list" id="playersList"></div>
+
+      <div class="status" id="status">Players: 0 — Deck: 40</div>
+    </aside>
+  </div>
+
+  <script>
+    // Simple front-end game scaffold for 2-4 players
+    (function(){
+      const seats = ['top','right','bottom','left'];
+      const seatsEl = seats.map(s => document.getElementById('seat-'+s));
+      const players = []; // {name, seatIndex, hand:[]}
+      const playersList = document.getElementById('playersList');
+      const statusEl = document.getElementById('status');
+      const deckEl = document.getElementById('deck');
+      const addBtn = document.getElementById('addBtn');
+      const newName = document.getElementById('newName');
+      const startBtn = document.getElementById('startBtn');
+      const dealBtn = document.getElementById('dealBtn');
+
+      // minimal deck (strings). We'll create a 40-card deck placeholder.
+      function createDeck(){
+        const suits = ['Cup','Sword','Stick','Coin'];
+        const values = [1,2,3,4,5,6,7,10,11,12]; // spanish/40
+        const deck = [];
+        suits.forEach(s=> values.forEach(v=> deck.push(v+' '+s)));
+        return deck;
+      }
+
+      let deck = createDeck();
+
+      function shuffle(a){
+        for(let i=a.length-1;i>0;i--){
+          const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];
+        }
+      }
+
+      function refreshUI(){
+        playersList.innerHTML='';
+        players.forEach(p=>{
+          const div=document.createElement('div');div.className='player-item';
+          div.innerHTML=`<div><strong>${p.name}</strong> <small>seat:${p.seat+1}</small></div><div>${p.hand.length} cards</div>`;
+          playersList.appendChild(div);
+        });
+        statusEl.textContent = `Players: ${players.length} — Deck: ${deck.length}`;
+        deckEl.textContent = deck.length>0?deck.length+'':'Empty';
+        // show seats
+        seatsEl.forEach((el,i)=>{
+          const p = players.find(x=> x.seat===i);
+          if(p){
+            el.style.display='flex';
+            el.querySelector('.avatar').textContent = p.name.charAt(0).toUpperCase();
+            el.querySelector('.name').textContent = p.name;
+            const handEl = el.querySelector('.hand'); handEl.innerHTML='';
+            p.hand.forEach(c=>{const cd=document.createElement('div');cd.className='card-spot';cd.style.width='48px';cd.style.height='72px';cd.style.fontSize='11px';cd.textContent=c;handEl.appendChild(cd)});
+          } else {
+            el.style.display='none';
+          }
+        });
+        dealBtn.disabled = !(players.length>=2 && deck.length>0);
+        startBtn.disabled = players.length<2;
+      }
+
+      addBtn.addEventListener('click', ()=>{
+        const name = (newName.value||'').trim();
+        if(!name) return alert('Enter a name');
+        if(players.length>=4) return alert('Maximum 4 players');
+        // assign next available seat
+        const used = players.map(p=>p.seat);
+        const seat = seats.findIndex((_,i)=> !used.includes(i));
+        players.push({name,seat:seat,hand:[]});
+        newName.value='';
+        refreshUI();
+      });
+
+      startBtn.addEventListener('click', ()=>{
+        deck = createDeck();shuffle(deck);
+        players.forEach(p=>p.hand=[]);
+        refreshUI();
+        alert('Game started. Press Deal to deal cards.');
+      });
+
+      dealBtn.addEventListener('click', ()=>{
+        if(deck.length===0) return alert('Deck empty');
+        // deal 4 cards to each player
+        const handSize = 4;
+        players.forEach(p=>{p.hand=[]});
+        for(let r=0;r<handSize;r++){
+          players.forEach(p=>{ if(deck.length>0) p.hand.push(deck.pop()); });
+        }
+        refreshUI();
+      });
+
+      // expose for quick debug in console
+      window.__hezz2 = {players, refreshUI};
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>
